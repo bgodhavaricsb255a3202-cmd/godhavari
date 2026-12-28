@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+}
+
+header {
+    background: #243b55;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ccc;
+}
+
+input {
+    padding: 11px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    max-width: 100%;
+}
+
+button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    background: #2878c7;
+    cursor: pointer;
+    margin: 3px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.delete {
+    background: #dc3545;
+}
+
+.return {
+    background: #198754;
+}
+
+.issue {
+    background: #e09b21;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.stat {
+    flex: 1;
+    min-width: 140px;
+    background: #e3efff;
+    padding: 15px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+th {
+    background: #243b55;
+    color: white;
+}
+
+.available {
+    color: green;
+    font-weight: bold;
+}
+
+.issued {
+    color: red;
+    font-weight: bold;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+@media(max-width: 700px) {
+    input {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    .container {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Library Management System</h1>
+    <p>Manage Your Library Easily</p>
+</header>
+
+<div class="container">
+
+    <!-- Dashboard -->
+    <div class="card">
+        <h2>Library Dashboard</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <h3 id="totalBooks">0</h3>
+                Total Books
+            </div>
+
+            <div class="stat">
+                <h3 id="availableBooks">0</h3>
+                Available Books
+            </div>
+
+            <div class="stat">
+                <h3 id="issuedBooks">0</h3>
+                Issued Books
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Add Book -->
+    <div class="card">
+        <h2>Add New Book</h2>
+
+        <input type="text" id="title"
+        placeholder="Book Title">
+
+        <input type="text" id="author"
+        placeholder="Author Name">
+
+        <input type="text" id="isbn"
+        placeholder="Book ISBN">
+
+        <button onclick="addBook()">Add Book</button>
+    </div>
+
+    <!-- Search -->
+    <div class="card">
+        <h2>Search Books</h2>
+
+        <input type="text" id="search"
+        placeholder="Search by title, author or ISBN..."
+        oninput="displayBooks()">
+    </div>
+
+    <!-- Book List -->
+    <div class="card">
+        <h2>Book List</h2>
+
+        <div class="table-wrapper">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bookList"></tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+// Sample Books
+const sampleBooks = [
+    {
+        id: 1,
+        title: "The Great Gatsby",
+        author: "F. Scott Fitzgerald",
+        isbn: "9780743273565",
+        issued: false
+    },
+    {
+        id: 2,
+        title: "Harry Potter",
+        author: "J.K. Rowling",
+        isbn: "9780747532699",
+        issued: true
+    },
+    {
+        id: 3,
+        title: "Wings of Fire",
+        author: "A.P.J. Abdul Kalam",
+        isbn: "9788173711466",
+        issued: false
+    },
+    {
+        id: 4,
+        title: "The Alchemist",
+        author: "Paulo Coelho",
+        isbn: "9780061122415",
+        issued: false
+    },
+    {
+        id: 5,
+        title: "Rich Dad Poor Dad",
+        author: "Robert Kiyosaki",
+        isbn: "9781612680194",
+        issued: true
+    },
+    {
+        id: 6,
+        title: "Atomic Habits",
+        author: "James Clear",
+        isbn: "9780735211292",
+        issued: false
+    },
+    {
+        id: 7,
+        title: "Think and Grow Rich",
+        author: "Napoleon Hill",
+        isbn: "9781585424337",
+        issued: false
+    },
+    {
+        id: 8,
+        title: "The Power of Your Subconscious Mind",
+        author: "Joseph Murphy",
+        isbn: "9780131780191",
+        issued: true
+    },
+    {
+        id: 9,
+        title: "Wuthering Heights",
+        author: "Emily Bronte",
+        isbn: "9780141439556",
+        issued: false
+    },
+    {
+        id: 10,
+        title: "The Jungle Book",
+        author: "Rudyard Kipling",
+        isbn: "9781503261389",
+        issued: false
+    }
+];
+
+// Load saved books or sample books
+let books = JSON.parse(localStorage.getItem("books"));
+
+if (!books) {
+    books = sampleBooks;
+    localStorage.setItem("books", JSON.stringify(books));
+}
+
+let nextId = Math.max(0, ...books.map(b => b.id)) + 1;
+
+// Save Books
+function saveBooks() {
+    localStorage.setItem("books", JSON.stringify(books));
+}
+
+// Add Book
+function addBook() {
+
+    let title = document.getElementById("title").value.trim();
+    let author = document.getElementById("author").value.trim();
+    let isbn = document.getElementById("isbn").value.trim();
+
+    if (!title || !author || !isbn) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    if (books.some(b => b.isbn === isbn)) {
+        alert("This ISBN already exists!");
+        return;
+    }
+
+    books.push({
+        id: nextId++,
+        title: title,
+        author: author,
+        isbn: isbn,
+        issued: false
+    });
+
+    saveBooks();
+
+    document.getElementById("title").value = "";
+    document.getElementById("author").value = "";
+    document.getElementById("isbn").value = "";
+
+    displayBooks();
+
+    alert("Book added successfully!");
+}
+
+// Display Books
+function displayBooks() {
+
+    let list = document.getElementById("bookList");
+
+    let search = document.getElementById("search")
+        .value.toLowerCase();
+
+    list.innerHTML = "";
+
+    let filteredBooks = books.filter(book =>
+        book.title.toLowerCase().includes(search) ||
+        book.author.toLowerCase().includes(search) ||
+        book.isbn.toLowerCase().includes(search)
+    );
+
+    filteredBooks.forEach(book => {
+
+        let row = document.createElement("tr");
+
+        let values = [
+            book.id,
+            book.title,
+            book.author,
+            book.isbn
+        ];
+
+        values.forEach(value => {
+            let cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        // Status
+        let status = document.createElement("td");
+
+        status.textContent = book.issued
+            ? "Issued"
+            : "Available";
+
+        status.className = book.issued
+            ? "issued"
+            : "available";
+
+        row.appendChild(status);
+
+        // Actions
+        let action = document.createElement("td");
+
+        let issueBtn = document.createElement("button");
+
+        issueBtn.textContent = book.issued
+            ? "Return"
+            : "Issue";
+
+        issueBtn.className = book.issued
+            ? "return"
+            : "issue";
+
+        issueBtn.onclick = () => toggleIssue(book.id);
+
+        let deleteBtn = document.createElement("button");
+
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete";
+
+        deleteBtn.onclick = () => deleteBook(book.id);
+
+        action.appendChild(issueBtn);
+        action.appendChild(deleteBtn);
+
+        row.appendChild(action);
+
+        list.appendChild(row);
+
+    });
+
+    updateDashboard();
+}
+
+// Issue or Return Book
+function toggleIssue(id) {
+
+    let book = books.find(b => b.id === id);
+
+    if (book) {
+
+        book.issued = !book.issued;
+
+        saveBooks();
+        displayBooks();
+
+    }
+}
+
+// Delete Book
+function deleteBook(id) {
+
+    if (confirm("Are you sure you want to delete this book?")) {
+
+        books = books.filter(book => book.id !== id);
+
+        saveBooks();
+        displayBooks();
+
+        alert("Book deleted successfully!");
+
+    }
+}
+
+// Dashboard
+function updateDashboard() {
+
+    document.getElementById("totalBooks").textContent =
+        books.length;
+
+    document.getElementById("availableBooks").textContent =
+        books.filter(book => !book.issued).length;
+
+    document.getElementById("issuedBooks").textContent =
+        books.filter(book => book.issued).length;
+
+}
+
+// Initial Display
+displayBooks();
+
+</script>
+
+</body>
+</html>
